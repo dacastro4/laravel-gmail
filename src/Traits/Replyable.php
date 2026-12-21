@@ -326,11 +326,19 @@ trait Replyable
 
 	private function setReplyThread()
 	{
-		$threadId = $this->getThreadId();
-		if ($threadId) {
-			$this->setHeader('In-Reply-To', $this->getMessageIdHeader());
-			$this->setHeader('References', $this->getHeader('References'));
-			$this->setHeader('Message-ID', $this->getMessageIdHeader());
+		if (!$this->getThreadId()) {
+			return;
+		}
+
+		$messageId = $this->getMessageIdHeader();
+		$references = $this->getHeader('References');
+		if ($messageId) {
+			$this->setHeader('In-Reply-To', $messageId);
+			$references = $references ? $references . ' ' . $messageId : $messageId;
+		}
+
+		if ($references) {
+			$this->setHeader('References', $references);
 		}
 	}
 
